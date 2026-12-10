@@ -9,7 +9,9 @@ import java.util.List;
 
 public final class EjecutorPruebas {
 
-    private static final List<Class<?>> CLASES_PRUEBA = new ArrayList<>();
+    private static final List<Class<?>> CLASES_PRUEBA = List.of(
+            ConjuntoDatosTest.class
+    );
 
     private EjecutorPruebas() {
     }
