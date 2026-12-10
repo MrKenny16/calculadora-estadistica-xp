@@ -36,6 +36,11 @@ public class CalculadoraEstadisticaTest {
         Aserciones.afirmarListaCercana(List.of(2.0, 3.0), calculadora.calcularModa(datos), TOLERANCIA, "Moda multimodal");
     }
 
+    public void pruebaCalcularModaSinRepeticionesDevuelveVacio() {
+        ConjuntoDatos datos = crearConjunto("10, 20, 30, 40");
+        Aserciones.afirmarVerdadero(calculadora.calcularModa(datos).isEmpty(), "Sin repeticiones no existe moda");
+    }
+
     public void pruebaCalcularSumaMinimoYMaximo() {
         ConjuntoDatos datos = crearConjunto("-5, 10, 25, 0");
         Aserciones.afirmarCercano(30.0, calculadora.calcularSuma(datos), TOLERANCIA, "Suma");

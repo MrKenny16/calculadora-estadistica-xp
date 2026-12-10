@@ -49,6 +49,9 @@ public class CalculadoraEstadistica {
         validarMinimoDatos(datos, MINIMO_DATOS_BASICO);
         Map<Double, Integer> frecuencias = calcularTablaFrecuencias(datos);
         int frecuenciaMaxima = Collections.max(frecuencias.values());
+        if (frecuenciaMaxima <= 1) {
+            return Collections.emptyList();
+        }
         List<Double> modas = new ArrayList<>();
         for (Map.Entry<Double, Integer> entrada : frecuencias.entrySet()) {
             if (entrada.getValue() == frecuenciaMaxima) {
