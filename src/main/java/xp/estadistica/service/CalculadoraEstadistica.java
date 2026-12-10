@@ -6,11 +6,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import xp.estadistica.domain.ConjuntoDatos;
+import xp.estadistica.domain.TipoCalculo;
 import xp.estadistica.exception.DatosInsuficientesException;
 
 public class CalculadoraEstadistica {
 
     private static final int MINIMO_DATOS_BASICO = 1;
+    private static final int MINIMO_DATOS_MUESTRAL = 2;
 
     public double calcularSuma(ConjuntoDatos datos) {
         validarMinimoDatos(datos, MINIMO_DATOS_BASICO);
@@ -62,6 +64,36 @@ public class CalculadoraEstadistica {
             frecuencias.merge(valor, 1, Integer::sum);
         }
         return Collections.unmodifiableMap(frecuencias);
+    }
+
+    public double calcularRango(ConjuntoDatos datos) {
+        validarMinimoDatos(datos, MINIMO_DATOS_BASICO);
+        return calcularMaximo(datos) - calcularMinimo(datos);
+    }
+
+    public double calcularVarianza(ConjuntoDatos datos, TipoCalculo tipo) {
+        if (tipo == null) {
+            throw new IllegalArgumentException("El tipo de calculo no puede ser nulo.");
+        }
+        int minimoRequerido = tipo == TipoCalculo.MUESTRAL ? MINIMO_DATOS_MUESTRAL : MINIMO_DATOS_BASICO;
+        validarMinimoDatos(datos, minimoRequerido);
+        double sumaCuadrados = calcularSumaCuadradosDesviaciones(datos);
+        int divisor = tipo == TipoCalculo.MUESTRAL ? datos.cantidad() - 1 : datos.cantidad();
+        return sumaCuadrados / divisor;
+    }
+
+    public double calcularDesviacionEstandar(ConjuntoDatos datos, TipoCalculo tipo) {
+        return Math.sqrt(calcularVarianza(datos, tipo));
+    }
+
+    private double calcularSumaCuadradosDesviaciones(ConjuntoDatos datos) {
+        double media = calcularMedia(datos);
+        double sumaCuadrados = 0.0;
+        for (double valor : datos.obtenerValores()) {
+            double diferencia = valor - media;
+            sumaCuadrados += diferencia * diferencia;
+        }
+        return sumaCuadrados;
     }
 
     protected double calcularMedianaDeListaOrdenada(List<Double> ordenados) {
