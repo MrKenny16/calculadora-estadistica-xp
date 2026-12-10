@@ -11,7 +11,8 @@ public final class EjecutorPruebas {
 
     private static final List<Class<?>> CLASES_PRUEBA = List.of(
             ConjuntoDatosTest.class,
-            CalculadoraEstadisticaTest.class
+            CalculadoraEstadisticaTest.class,
+            FormateadorYExportadorTest.class
     );
 
     private EjecutorPruebas() {
