@@ -2,6 +2,7 @@ package xp.estadistica;
 
 import java.util.List;
 import xp.estadistica.domain.ConjuntoDatos;
+import xp.estadistica.domain.TipoCalculo;
 import xp.estadistica.exception.DatosInsuficientesException;
 import xp.estadistica.service.CalculadoraEstadistica;
 
@@ -59,6 +60,38 @@ public class CalculadoraEstadisticaTest {
                 () -> calculadora.calcularModa(vacio),
                 "Moda con conjunto vacio"
         );
+    }
+
+    public void pruebaCalcularRangoCorrectamente() {
+        ConjuntoDatos datos = crearConjunto("10, 2, 38, 23, 38, 23, 21");
+        Aserciones.afirmarCercano(36.0, calculadora.calcularRango(datos), TOLERANCIA, "Rango");
+    }
+
+    public void pruebaCalcularVarianzaPoblacionalYMuestral() {
+        ConjuntoDatos datos = crearConjunto("2, 4, 4, 4, 5, 5, 7, 9");
+        Aserciones.afirmarCercano(4.0, calculadora.calcularVarianza(datos, TipoCalculo.POBLACIONAL), TOLERANCIA, "Varianza poblacional");
+        Aserciones.afirmarCercano(32.0 / 7.0, calculadora.calcularVarianza(datos, TipoCalculo.MUESTRAL), TOLERANCIA, "Varianza muestral");
+    }
+
+    public void pruebaCalcularDesviacionEstandarPoblacionalYMuestral() {
+        ConjuntoDatos datos = crearConjunto("2, 4, 4, 4, 5, 5, 7, 9");
+        Aserciones.afirmarCercano(2.0, calculadora.calcularDesviacionEstandar(datos, TipoCalculo.POBLACIONAL), TOLERANCIA, "Desviacion poblacional");
+        Aserciones.afirmarCercano(Math.sqrt(32.0 / 7.0), calculadora.calcularDesviacionEstandar(datos, TipoCalculo.MUESTRAL), TOLERANCIA, "Desviacion muestral");
+    }
+
+    public void pruebaVarianzaMuestralConUnSoloDatoLanzaExcepcion() {
+        ConjuntoDatos unDato = crearConjunto("42");
+        Aserciones.afirmarExcepcion(
+                DatosInsuficientesException.class,
+                () -> calculadora.calcularVarianza(unDato, TipoCalculo.MUESTRAL),
+                "Varianza muestral requiere al menos 2 datos"
+        );
+    }
+
+    public void pruebaDesviacionEstandarConValoresIdenticosEsCero() {
+        ConjuntoDatos constantes = crearConjunto("7, 7, 7, 7");
+        Aserciones.afirmarCercano(0.0, calculadora.calcularDesviacionEstandar(constantes, TipoCalculo.POBLACIONAL), TOLERANCIA, "Desviacion cero poblacional");
+        Aserciones.afirmarCercano(0.0, calculadora.calcularDesviacionEstandar(constantes, TipoCalculo.MUESTRAL), TOLERANCIA, "Desviacion cero muestral");
     }
 
     private ConjuntoDatos crearConjunto(String texto) {

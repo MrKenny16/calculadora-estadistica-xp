@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import xp.estadistica.domain.ConjuntoDatos;
+import xp.estadistica.domain.TipoCalculo;
 import xp.estadistica.exception.DatosInsuficientesException;
 
 public class CalculadoraEstadistica {
@@ -62,6 +63,18 @@ public class CalculadoraEstadistica {
             frecuencias.merge(valor, 1, Integer::sum);
         }
         return Collections.unmodifiableMap(frecuencias);
+    }
+
+    public double calcularRango(ConjuntoDatos datos) {
+        return 0.0;
+    }
+
+    public double calcularVarianza(ConjuntoDatos datos, TipoCalculo tipo) {
+        return 0.0;
+    }
+
+    public double calcularDesviacionEstandar(ConjuntoDatos datos, TipoCalculo tipo) {
+        return 0.0;
     }
 
     protected double calcularMedianaDeListaOrdenada(List<Double> ordenados) {
