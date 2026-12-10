@@ -1,5 +1,8 @@
 package xp.estadistica;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -8,6 +11,7 @@ import xp.estadistica.domain.ResumenEstadistico;
 import xp.estadistica.service.CalculadoraEstadistica;
 import xp.estadistica.service.ExportadorReporte;
 import xp.estadistica.service.FormateadorReporte;
+import xp.estadistica.ui.AplicacionConsola;
 
 public class FormateadorYExportadorTest {
 
@@ -60,5 +64,22 @@ public class FormateadorYExportadorTest {
         } finally {
             Files.deleteIfExists(archivoTemporal);
         }
+    }
+
+    public void pruebaFlujoInteractivoConsola() {
+        String entradas = String.join(System.lineSeparator(), "1", "10, 20, 30", "6", "7", "3", "8", "0")
+                + System.lineSeparator();
+        ByteArrayInputStream entrada = new ByteArrayInputStream(entradas.getBytes(StandardCharsets.UTF_8));
+        ByteArrayOutputStream bufferSalida = new ByteArrayOutputStream();
+        PrintStream salida = new PrintStream(bufferSalida, true, StandardCharsets.UTF_8);
+
+        AplicacionConsola app = new AplicacionConsola(entrada, salida);
+        app.iniciar();
+
+        String texto = bufferSalida.toString(StandardCharsets.UTF_8);
+        Aserciones.afirmarVerdadero(texto.contains("Media aritmetica"), "Debe mostrar media");
+        Aserciones.afirmarVerdadero(texto.contains("Desviacion estandar"), "Debe mostrar desviacion");
+        Aserciones.afirmarVerdadero(texto.contains("RESUMEN ESTADISTICO"), "Debe mostrar resumen");
+        Aserciones.afirmarVerdadero(texto.contains("Hasta luego"), "Debe despedirse al salir");
     }
 }

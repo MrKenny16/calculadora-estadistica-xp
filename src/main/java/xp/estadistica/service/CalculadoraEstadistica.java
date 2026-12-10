@@ -88,15 +88,57 @@ public class CalculadoraEstadistica {
     }
 
     public double[] calcularCuartiles(ConjuntoDatos datos) {
-        return new double[] {0.0, 0.0, 0.0};
+        validarMinimoDatos(datos, MINIMO_DATOS_BASICO);
+        List<Double> ordenados = datos.obtenerOrdenados();
+        int n = ordenados.size();
+        if (n == 1) {
+            double unico = ordenados.get(0);
+            return new double[] {unico, unico, unico};
+        }
+        double q2 = calcularMedianaDeListaOrdenada(ordenados);
+        int mitad = n / 2;
+        List<Double> mitadInferior = ordenados.subList(0, mitad);
+        List<Double> mitadSuperior = n % 2 == 0
+                ? ordenados.subList(mitad, n)
+                : ordenados.subList(mitad + 1, n);
+        double q1 = calcularMedianaDeListaOrdenada(mitadInferior);
+        double q3 = calcularMedianaDeListaOrdenada(mitadSuperior);
+        return new double[] {q1, q2, q3};
     }
 
     public double calcularRangoIntercuartilico(ConjuntoDatos datos) {
-        return 0.0;
+        double[] cuartiles = calcularCuartiles(datos);
+        return cuartiles[2] - cuartiles[0];
     }
 
     public ResumenEstadistico generarResumen(ConjuntoDatos datos) {
-        return null;
+        validarMinimoDatos(datos, MINIMO_DATOS_BASICO);
+        double[] cuartiles = calcularCuartiles(datos);
+        Double varianzaMuestral = datos.cantidad() >= MINIMO_DATOS_MUESTRAL
+                ? calcularVarianza(datos, TipoCalculo.MUESTRAL)
+                : null;
+        Double desviacionMuestral = datos.cantidad() >= MINIMO_DATOS_MUESTRAL
+                ? calcularDesviacionEstandar(datos, TipoCalculo.MUESTRAL)
+                : null;
+        return new ResumenEstadistico(
+                datos.cantidad(),
+                calcularSuma(datos),
+                calcularMinimo(datos),
+                calcularMaximo(datos),
+                calcularRango(datos),
+                calcularMedia(datos),
+                calcularMediana(datos),
+                calcularModa(datos),
+                calcularVarianza(datos, TipoCalculo.POBLACIONAL),
+                calcularDesviacionEstandar(datos, TipoCalculo.POBLACIONAL),
+                varianzaMuestral,
+                desviacionMuestral,
+                cuartiles[0],
+                cuartiles[1],
+                cuartiles[2],
+                cuartiles[2] - cuartiles[0],
+                calcularTablaFrecuencias(datos)
+        );
     }
 
     private double calcularSumaCuadradosDesviaciones(ConjuntoDatos datos) {
