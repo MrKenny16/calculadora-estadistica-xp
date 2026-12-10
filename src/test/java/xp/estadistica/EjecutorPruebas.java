@@ -10,7 +10,8 @@ import java.util.List;
 public final class EjecutorPruebas {
 
     private static final List<Class<?>> CLASES_PRUEBA = List.of(
-            ConjuntoDatosTest.class
+            ConjuntoDatosTest.class,
+            CalculadoraEstadisticaTest.class
     );
 
     private EjecutorPruebas() {

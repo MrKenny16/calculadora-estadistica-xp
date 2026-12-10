@@ -1,0 +1,83 @@
+package xp.estadistica.service;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import xp.estadistica.domain.ConjuntoDatos;
+import xp.estadistica.exception.DatosInsuficientesException;
+
+public class CalculadoraEstadistica {
+
+    private static final int MINIMO_DATOS_BASICO = 1;
+
+    public double calcularSuma(ConjuntoDatos datos) {
+        validarMinimoDatos(datos, MINIMO_DATOS_BASICO);
+        double suma = 0.0;
+        for (double valor : datos.obtenerValores()) {
+            suma += valor;
+        }
+        return suma;
+    }
+
+    public double calcularMinimo(ConjuntoDatos datos) {
+        validarMinimoDatos(datos, MINIMO_DATOS_BASICO);
+        return datos.obtenerOrdenados().get(0);
+    }
+
+    public double calcularMaximo(ConjuntoDatos datos) {
+        validarMinimoDatos(datos, MINIMO_DATOS_BASICO);
+        List<Double> ordenados = datos.obtenerOrdenados();
+        return ordenados.get(ordenados.size() - 1);
+    }
+
+    public double calcularMedia(ConjuntoDatos datos) {
+        validarMinimoDatos(datos, MINIMO_DATOS_BASICO);
+        return calcularSuma(datos) / datos.cantidad();
+    }
+
+    public double calcularMediana(ConjuntoDatos datos) {
+        validarMinimoDatos(datos, MINIMO_DATOS_BASICO);
+        return calcularMedianaDeListaOrdenada(datos.obtenerOrdenados());
+    }
+
+    public List<Double> calcularModa(ConjuntoDatos datos) {
+        validarMinimoDatos(datos, MINIMO_DATOS_BASICO);
+        Map<Double, Integer> frecuencias = calcularTablaFrecuencias(datos);
+        int frecuenciaMaxima = Collections.max(frecuencias.values());
+        List<Double> modas = new ArrayList<>();
+        for (Map.Entry<Double, Integer> entrada : frecuencias.entrySet()) {
+            if (entrada.getValue() == frecuenciaMaxima) {
+                modas.add(entrada.getKey());
+            }
+        }
+        return Collections.unmodifiableList(modas);
+    }
+
+    public Map<Double, Integer> calcularTablaFrecuencias(ConjuntoDatos datos) {
+        validarMinimoDatos(datos, MINIMO_DATOS_BASICO);
+        Map<Double, Integer> frecuencias = new TreeMap<>();
+        for (double valor : datos.obtenerValores()) {
+            frecuencias.merge(valor, 1, Integer::sum);
+        }
+        return Collections.unmodifiableMap(frecuencias);
+    }
+
+    protected double calcularMedianaDeListaOrdenada(List<Double> ordenados) {
+        int n = ordenados.size();
+        int mitad = n / 2;
+        if (n % 2 == 1) {
+            return ordenados.get(mitad);
+        }
+        return (ordenados.get(mitad - 1) + ordenados.get(mitad)) / 2.0;
+    }
+
+    protected void validarMinimoDatos(ConjuntoDatos datos, int minimoRequerido) {
+        if (datos == null || datos.cantidad() < minimoRequerido) {
+            throw new DatosInsuficientesException(
+                    "Se requieren al menos " + minimoRequerido + " datos para este calculo."
+            );
+        }
+    }
+}
