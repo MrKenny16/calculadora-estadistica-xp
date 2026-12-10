@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import xp.estadistica.domain.ConjuntoDatos;
+import xp.estadistica.domain.ResumenEstadistico;
 import xp.estadistica.domain.TipoCalculo;
 import xp.estadistica.exception.DatosInsuficientesException;
 
@@ -84,6 +85,18 @@ public class CalculadoraEstadistica {
 
     public double calcularDesviacionEstandar(ConjuntoDatos datos, TipoCalculo tipo) {
         return Math.sqrt(calcularVarianza(datos, tipo));
+    }
+
+    public double[] calcularCuartiles(ConjuntoDatos datos) {
+        return new double[] {0.0, 0.0, 0.0};
+    }
+
+    public double calcularRangoIntercuartilico(ConjuntoDatos datos) {
+        return 0.0;
+    }
+
+    public ResumenEstadistico generarResumen(ConjuntoDatos datos) {
+        return null;
     }
 
     private double calcularSumaCuadradosDesviaciones(ConjuntoDatos datos) {
